@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Veteribit · Tu veterinaria, en el celular de tus clientes</title>
+<meta name="description" content="Citas en línea, historial de cada mascota, cobros y reportes para tu veterinaria, con tu logo y tus colores.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Veteribit · Tu veterinaria, en el celular de tus clientes">
+<meta property="og:description" content="Citas en línea, historial de cada mascota, cobros y reportes, con tu logo y tus colores.">
+<meta property="og:url" content="https://bygabomg.github.io/veteribit-presentacion/">
+<meta property="og:image" content="https://bygabomg.github.io/veteribit-presentacion/img/portada.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1D9E75">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Tit; src: url("fonts/bricolage.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Txt; src: url("fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+:root {
+  --menta: #1D9E75; --menta-s: #E1F5EE; --menta-f: #0F6B4E; --carbon: #2C2C2C; --noche: #141614;
+  --oro: #FAC775; --crema: #F4EFE6; --rosa: #FFE3EE; --rosa-f: #B4235F; --morado: #6A48F0; --rojo: #C4432B; --trazo: #1a1a1a;
+  --f-display: Tit, "Arial Rounded MT Bold", "Segoe UI", sans-serif; --f-body: Txt, "Segoe UI", Roboto, sans-serif;
+}
+/* Un tono por diapositiva, los mismos del video */
+[data-tone="menta"]   { --bg: #167F5D; --ink: #fff; --soft: #DDF3EA; --marca: var(--oro); --punto: rgba(255,255,255,.13); }
+[data-tone="crema"]   { --bg: var(--crema); --ink: var(--carbon); --soft: #56524B; --marca: var(--menta); --punto: rgba(44,44,44,.09); }
+[data-tone="noche"]   { --bg: var(--noche); --ink: #fff; --soft: #BCC8C3; --marca: #3ECB9B; --punto: rgba(255,255,255,.06); }
+[data-tone="mentas"]  { --bg: var(--menta-s); --ink: var(--carbon); --soft: #43564F; --marca: var(--menta); --punto: rgba(19,122,90,.13); }
+[data-tone="rosa"]    { --bg: var(--rosa); --ink: var(--carbon); --soft: #67505A; --marca: var(--rosa-f); --punto: rgba(214,60,125,.15); }
+[data-tone="carbon"]  { --bg: #262928; --ink: #fff; --soft: #C3CCC8; --marca: #3ECB9B; --punto: rgba(255,255,255,.06); }
+[data-tone="morado"]  { --bg: var(--morado); --ink: #fff; --soft: #E9E3FF; --marca: var(--oro); --punto: rgba(255,255,255,.12); }
+[data-tone="oro"]     { --bg: var(--oro); --ink: var(--carbon); --soft: #57431F; --marca: var(--carbon); --punto: rgba(44,44,44,.10); }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: #0b0d0c; color: #fff; font-family: var(--f-body); overflow: hidden; display: grid; place-items: center; overscroll-behavior: none; }
+#stage { position: relative; width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; container-type: size; overflow: hidden;
+  background-color: var(--bg); color: var(--ink); transition: background-color .7s ease, color .4s ease; }
+#stage::before { content: ""; position: absolute; inset: -4cqw; pointer-events: none;
+  background-image: radial-gradient(circle, var(--punto) 0 .16cqw, transparent .2cqw); background-size: 2.6cqw 2.6cqw; animation: puntos 24s linear infinite; }
+@keyframes puntos { to { transform: translate(2.6cqw, 2.6cqw); } }
+canvas#gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+.slide { position: absolute; inset: 0; z-index: 2; visibility: hidden; opacity: 0; padding: 0 5cqw 6cqh 6cqw; display: grid; grid-template-columns: 41cqw 1fr; column-gap: 3cqw; align-items: center;
+  transition: opacity .35s ease, visibility 0s .35s; }
+.slide.active { visibility: visible; opacity: 1; transition: opacity .45s ease .2s, visibility 0s; }
+.col { display: grid; gap: 3.4cqh; min-width: 0; }
+.col > * { transform: translateY(2.4cqh); opacity: 0; }
+.slide.active .col > * { transform: none; opacity: 1; transition: transform .8s cubic-bezier(.16,1,.3,1), opacity .6s ease; }
+.slide.active .col > :nth-child(1) { transition-delay: .25s; } .slide.active .col > :nth-child(2) { transition-delay: .37s; } .slide.active .col > :nth-child(3) { transition-delay: .49s; }
+h1, h2 { font-family: var(--f-display); margin: 0; font-weight: 800; letter-spacing: -.028em; line-height: 1.04; text-wrap: balance; }
+h1 { font-size: 5.7cqw; } h2 { font-size: 4.5cqw; }
+.lead { font-size: 1.85cqw; line-height: 1.45; color: var(--soft); margin: 0; text-wrap: pretty; }
+ul.puntos { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.4cqh; }
+ul.puntos li { display: grid; grid-template-columns: 3.4cqw 1fr; gap: 1.2cqw; align-items: start; font-size: 1.75cqw; line-height: 1.36; color: var(--soft); }
+ul.puntos b { display: block; color: var(--ink); font-weight: 750; }
+.ico { display: grid; place-items: center; width: 3.4cqw; aspect-ratio: 1; border-radius: 30%; background: #fff; color: var(--trazo); border: .18cqw solid var(--trazo); box-shadow: 0 .3cqw 0 var(--trazo); }
+.ico svg { width: 58%; height: 58%; display: block; }
+
+/* Botones y piezas estilo sticker, como en la app */
+.btn { font: 750 1.6cqw/1 var(--f-body); color: var(--trazo); background: #fff; border: .2cqw solid var(--trazo); border-radius: 99px; padding: 1.15cqw 1.8cqw; box-shadow: 0 .38cqw 0 var(--trazo); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: .8cqw; transition: transform .15s, box-shadow .15s, background-color .2s; }
+.btn:hover { transform: translateY(-.1cqw); } .btn:active { transform: translateY(.3cqw); box-shadow: 0 .08cqw 0 var(--trazo); }
+.btn svg { width: 1.3em; height: 1.3em; }
+.btn[aria-pressed="true"] { background: var(--rosa-f); color: #fff; }
+.btn.menta { background: var(--menta-f); color: #fff; }
+.fila { display: flex; flex-wrap: wrap; gap: 1cqw; }
+
+/* Inicio */
+.intro { grid-template-columns: 1fr; place-items: center; align-content: center; text-align: center; gap: 2cqh; padding-bottom: 4cqh; }
+.sello { position: relative; width: 21cqw; }
+.sello img { width: 100%; display: block; }
+.sello svg { position: absolute; width: 25%; top: -7%; right: -9%; }
+.intro .marca { font: 800 7cqw/1 var(--f-display); letter-spacing: -.035em; margin: 1cqh 0 0; }
+.intro.active .sello { animation: cae .8s cubic-bezier(.16,1,.3,1) both; }
+.intro.active .sello svg { animation: brilla .7s cubic-bezier(.16,1,.3,1) .6s both; }
+.intro.active .marca, .intro.active .btn { animation: sube .7s cubic-bezier(.16,1,.3,1) .45s both; } .intro.active .btn { animation-delay: .7s; margin-top: 3cqh; }
+@keyframes cae { from { transform: translateY(-14cqh) scale(.8); opacity: 0; } }
+@keyframes brilla { from { transform: rotate(-80deg) scale(.2); opacity: 0; } }
+@keyframes sube { from { transform: translateY(3cqh); opacity: 0; } }
+
+/* El problema */
+.lado { position: relative; height: 74cqh; min-width: 0; }
+.nota { position: absolute; background: #FFF1A8; color: var(--carbon); border: .18cqw solid var(--trazo); box-shadow: 0 .35cqw 0 var(--trazo); border-radius: .7cqw; padding: 1.3cqw 1.7cqw; font: 700 1.9cqw/1.1 var(--f-body); white-space: nowrap; rotate: var(--r); }
+.nota::after { content: ""; position: absolute; left: 8%; right: 8%; top: 50%; height: .32cqw; border-radius: 9px; background: var(--rojo); transform: scaleX(0) rotate(-2deg); transform-origin: left; }
+.active .nota::after { transform: scaleX(1) rotate(-2deg); transition: transform .5s cubic-bezier(.16,1,.3,1) var(--d); }
+.placa { position: absolute; width: 15cqw; aspect-ratio: 1; border-radius: 3.2cqw; background: #fff; border: .32cqw solid var(--trazo); box-shadow: 0 .6cqw 0 var(--trazo); display: grid; place-items: center; rotate: var(--r); }
+.placa svg { width: 62%; height: 62%; }
+.active .placa.suena { animation: suena 2.2s ease-in-out 1s infinite; }
+@keyframes suena { 0%, 45%, 100% { transform: none; } 5%, 15%, 25%, 35% { transform: rotate(-4deg); } 10%, 20%, 30%, 40% { transform: rotate(4deg); } }
+
+/* Cartas */
+.mazo { perspective: 120cqw; }
+.carta { position: absolute; left: 50%; top: 50%; width: 21cqw; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 1.2cqw 1.6cqw rgba(80,10,45,.28)); transition: transform .85s cubic-bezier(.16,1,.3,1), opacity .5s; }
+.carta img { width: 100%; display: block; }
+.carta[data-pos="0"] { transform: translate(-50%, -50%) scale(1.12); z-index: 3; }
+.carta[data-pos="1"] { transform: translate(8%, -47%) rotateY(-24deg) rotate(7deg) scale(.86); z-index: 2; }
+.carta[data-pos="2"] { transform: translate(-108%, -47%) rotateY(24deg) rotate(-7deg) scale(.86); z-index: 1; }
+.slide:not(.active) .carta { transform: translate(-50%, -30%) scale(.8); opacity: 0; }
+.compartida { position: absolute; left: 50%; top: 50%; width: 32cqw; translate: -50% -50%; rotate: 2.5deg; border: .3cqw solid var(--trazo); border-radius: 1.4cqw; box-shadow: 0 .7cqw 0 var(--trazo), 0 2.4cqw 4cqw rgba(0,0,0,.28); display: block; }
+.slide.active .compartida { animation: sube .9s cubic-bezier(.16,1,.3,1) .3s both; }
+
+/* Módulos adicionales */
+.modulos { display: grid; align-content: center; gap: 3.4cqh; }
+.mod { background: #fff; color: var(--carbon); border: .28cqw solid var(--trazo); border-radius: 2cqw; box-shadow: 0 .55cqw 0 var(--trazo); padding: 1.8cqw 2cqw; display: grid; gap: 1.8cqh; }
+.mod header { display: grid; grid-template-columns: 4.2cqw 1fr; gap: 1.2cqw; align-items: center; }
+.mod header .ico { width: 4.2cqw; border: 0; box-shadow: none; }
+.mod h3 { font: 800 2.2cqw/1.1 var(--f-display); letter-spacing: -.02em; margin: 0; }
+.mod header p { margin: .3cqh 0 0; font-size: 1.4cqw; line-height: 1.3; color: #5d5d5d; }
+.stock { display: grid; gap: .7cqh; font-size: 1.45cqw; font-weight: 650; }
+.stock div { display: flex; justify-content: space-between; } .stock .n { color: var(--menta-f); } .stock.bajo .n { color: var(--rojo); }
+.stock i { display: block; height: .75cqw; border-radius: 9px; background: #ececec; overflow: hidden; }
+.stock i::after { content: ""; display: block; height: 100%; width: var(--v); border-radius: 9px; background: var(--menta); transform: scaleX(3); transform-origin: left; } .stock.bajo i::after { background: var(--rojo); }
+.active .stock i::after { transform: none; transition: transform 1.6s cubic-bezier(.65,0,.35,1) .7s; }
+.turno { display: grid; grid-template-columns: 1.1fr 2fr auto; font-size: 1.5cqw; background: #F5F3EF; border-radius: 1cqw; padding: 1cqw 1.3cqw; } .turno b:last-child { color: var(--menta-f); }
+
+/* Pasos */
+.pasos { list-style: none; margin: 0; padding: 0; counter-reset: p; display: grid; align-content: center; gap: 3cqh; }
+.pasos li { counter-increment: p; display: grid; grid-template-columns: 5.4cqw 1fr; gap: 1.8cqw; align-items: center; background: #fff; border: .25cqw solid var(--trazo); border-radius: 2cqw; box-shadow: 0 .5cqw 0 var(--trazo); padding: 1.9cqw 2.2cqw; font-size: 1.6cqw; line-height: 1.38; color: #56524B; }
+.pasos li::before { content: counter(p); font: 800 3cqw/5.4cqw var(--f-display); height: 5.4cqw; text-align: center; border-radius: 50%; background: var(--menta-f); color: #fff; }
+.pasos b { display: block; font: 750 2.1cqw/1.2 var(--f-display); letter-spacing: -.015em; color: var(--carbon); margin-bottom: .4cqh; }
+
+/* Contacto */
+.contacto { align-self: center; height: auto; background: #1d211f; border: .3cqw solid var(--menta); border-radius: 2.4cqw; box-shadow: 0 .8cqw 0 #000; padding: 2.4cqw; display: grid; gap: 2.4cqh; }
+.contacto .nombre { font: 800 2.7cqw/1.08 var(--f-display); letter-spacing: -.025em; margin: 0; }
+.contacto .casa { margin: .8cqh 0 0; font-size: 1.45cqw; color: var(--soft); } .contacto .casa b { color: var(--oro); }
+.datos { display: grid; gap: 1.4cqh; }
+.datos a { display: grid; grid-template-columns: 3.2cqw 1fr; gap: 1cqw; align-items: center; color: #fff; text-decoration: none; font-size: 1.75cqw; font-weight: 700; min-width: 0; }
+.datos a:hover span:last-child { text-decoration: underline; text-underline-offset: .2em; }
+.datos a.largo { font-size: 1.4cqw; } .datos .r { width: 3.2cqw; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: rgba(29,158,117,.24); color: #5EE0B0; } .datos svg { width: 54%; height: 54%; }
+.qr { display: grid; grid-template-columns: 11cqw 1fr; gap: 1.4cqw; align-items: center; font-size: 1.4cqw; line-height: 1.35; color: var(--soft); }
+.qr img { width: 100%; background: #fff; border-radius: 1cqw; padding: .7cqw; display: block; }
+
+/* Controles */
+.hud { position: absolute; z-index: 5; left: 6cqw; right: 2.4cqw; bottom: 2.8cqh; display: flex; align-items: center; gap: 1cqw; }
+.dots { display: flex; gap: .2cqw; flex: 1; }
+.dots button { width: 2cqw; height: 3cqh; border: 0; background: none; cursor: pointer; padding: 0; display: grid; place-items: center; }
+.dots button::before { content: ""; width: 1.4cqw; height: .55cqh; min-height: 3px; border-radius: 9px; background: currentColor; opacity: .25; transition: opacity .3s; } .dots button { color: var(--ink); }
+.dots button.on::before { opacity: 1; }
+.counter { font: 700 1.2cqw/1 var(--f-body); color: var(--soft); font-variant-numeric: tabular-nums; }
+.navbtn { width: 3.6cqw; height: 3.6cqw; min-width: 32px; min-height: 32px; border-radius: 50%; border: .18cqw solid var(--trazo); box-shadow: 0 .28cqw 0 var(--trazo); background: #fff; color: var(--trazo); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.navbtn:active { transform: translateY(.2cqw); box-shadow: none; } .navbtn:disabled { opacity: .35; cursor: default; }
+.navbtn svg { width: 46%; height: 46%; }
+#fs { position: absolute; z-index: 5; top: 3cqh; right: 2.4cqw; }
+:focus-visible { outline: 3px solid var(--marca); outline-offset: 3px; }
+.fallback { position: absolute; z-index: 1; right: 12cqw; top: 12cqh; height: 74cqh; max-width: 42cqw; object-fit: contain; border-radius: 1.6cqw; display: none; } .nogl .fallback.show { display: block; }
+
+/* Celular en vertical: texto arriba y equipos abajo, a pantalla completa */
+@media (max-aspect-ratio: 1/1) {
+  #stage { width: 100vw; height: 100dvh; aspect-ratio: auto; }
+  #stage::before { background-image: radial-gradient(circle, var(--punto) 0 .45cqw, transparent .55cqw); background-size: 6cqw 6cqw; inset: -8cqw; } @keyframes puntos { to { transform: translate(6cqw, 6cqw); } }
+  canvas#gl { top: auto; bottom: 8cqh; height: 47cqh; mask-image: linear-gradient(to top, transparent, #000 7%); }
+  .slide { display: flex; flex-direction: column; align-items: stretch; gap: 2.4cqh; padding: max(5cqh, env(safe-area-inset-top)) 6cqw 11cqh; }
+  .col { gap: 1.8cqh; }
+  h1 { font-size: min(11.4cqw, 6.4cqh); } h2 { font-size: min(9cqw, 5cqh); }
+  .lead { font-size: min(4.5cqw, 2.4cqh); line-height: 1.4; }
+  ul.puntos { gap: 1.3cqh; } ul.puntos li { grid-template-columns: 8cqw 1fr; gap: 3cqw; font-size: min(4.2cqw, 2.2cqh); line-height: 1.3; align-items: center; } ul.puntos b { display: inline; } ul.puntos .mas { display: none; }
+  .ico { width: 8cqw; border-width: 1.5px; box-shadow: 0 2px 0 var(--trazo); }
+  .btn { font-size: 4cqw; padding: 3cqw 4.6cqw; border-width: 2px; box-shadow: 0 4px 0 var(--trazo); gap: 2cqw; } .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--trazo); }
+  .fila { gap: 2cqw; } .fila .btn { padding: 2.8cqw 4cqw; font-size: 3.8cqw; }
+  .intro { justify-content: center; align-items: center; } .sello { width: 46cqw; } .intro .marca { font-size: 15cqw; }
+  .lado { flex: 1; height: auto; min-height: 0; }
+  .nota { font-size: 4.2cqw; padding: 2.6cqw 3.4cqw; border-width: 2px; border-radius: 1.6cqw; box-shadow: 0 4px 0 var(--trazo); } .nota::after { height: 3px; }
+  .placa { width: 31cqw; border-width: 3px; border-radius: 7cqw; box-shadow: 0 6px 0 var(--trazo); }
+  .carta { width: min(46cqw, 24cqh); }
+  .carta[data-pos="1"] { transform: translate(-2%, -47%) rotateY(-24deg) rotate(7deg) scale(.74); } .carta[data-pos="2"] { transform: translate(-98%, -47%) rotateY(24deg) rotate(-7deg) scale(.74); }
+  .compartida { width: min(68cqw, 40cqh); border-width: 2px; border-radius: 4cqw; box-shadow: 0 6px 0 var(--trazo), 0 14px 26px rgba(0,0,0,.28); }
+  .modulos { gap: 2cqh; align-content: start; } .mod { border-width: 2px; border-radius: 5cqw; box-shadow: 0 5px 0 var(--trazo); padding: 4cqw; gap: 1.2cqh; }
+  .mod header { grid-template-columns: 10cqw 1fr; gap: 3cqw; } .mod header .ico { width: 10cqw; } .mod h3 { font-size: 5.2cqw; } .mod header p { font-size: 3.4cqw; }
+  .stock, .turno { font-size: 3.6cqw; } .stock i { height: 1.8cqw; } .turno { padding: 2.2cqw 3cqw; border-radius: 2.4cqw; }
+  .pasos { gap: 1.8cqh; align-content: start; } .pasos li { grid-template-columns: 11cqw 1fr; gap: 3.4cqw; border-width: 2px; border-radius: 5cqw; box-shadow: 0 5px 0 var(--trazo); padding: 4cqw; font-size: 3.7cqw; } .pasos li::before { font-size: 6cqw; line-height: 11cqw; height: 11cqw; } .pasos b { font-size: 5cqw; }
+  .contacto { flex: none; align-self: stretch; border-width: 2px; border-radius: 6cqw; box-shadow: 0 6px 0 #000; padding: 5cqw; gap: 2cqh; } .contacto .nombre { font-size: 6.4cqw; } .contacto .casa { font-size: 3.5cqw; }
+  .datos a { grid-template-columns: 9cqw 1fr; gap: 3cqw; font-size: 4.6cqw; } .datos a.largo { font-size: 3cqw; } .datos .r { width: 9cqw; }
+  .qr { grid-template-columns: 24cqw 1fr; gap: 4cqw; font-size: 3.6cqw; } .qr img { padding: 1.6cqw; border-radius: 2.4cqw; }
+  .hud { left: 6cqw; right: 6cqw; bottom: max(2.2cqh, env(safe-area-inset-bottom)); gap: 3cqw; } .dots { gap: 0; } .dots button { flex: 1; height: 30px; pointer-events: none; } .dots button::before { width: 62%; height: 4px; }
+  .counter { display: none; } .navbtn { width: 44px; height: 44px; border-width: 2px; box-shadow: 0 3px 0 var(--trazo); } #fs { display: none; }
+  .fallback { right: auto; left: 50%; translate: -50%; top: auto; bottom: 10cqh; height: 42cqh; max-width: 86cqw; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; } }
+</style>
+</head>
+<body>
+<main id="stage" data-tone="menta">
+<canvas id="gl" aria-hidden="true"></canvas>
+<section class="slide intro" data-tone="menta" aria-label="Inicio"><div class="sello"><img src="img/logo.svg" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FAC775" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round" d="M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17l-5.9 3.2 1.2-6.5L2.5 9.100l6.6-.9z"/></svg></div><p class="marca">Veteribit</p><button class="btn" id="empezar">Comenzar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></section>
+<section class="slide " data-tone="menta" aria-label="Qué es"><div class="col"><h1>Tu veterinaria, en el celular de tus clientes.</h1><p class="lead">Citas en línea, historial de cada mascota y la agenda de tu equipo, en un solo sistema con tu logo.</p></div></section>
+<section class="slide " data-tone="crema" aria-label="El problema"><div class="col"><h2>Libretas, llamadas y citas que se olvidan.</h2><p class="lead">El papel se pierde, el teléfono interrumpe la consulta y el dueño ya no recuerda cuándo tocaba la vacuna.</p></div><div class="lado">
+<span class="nota" style="--r:-5deg;--d:1s;left:2%;top:6%">Doky 10:30??</span><span class="nota" style="--r:4deg;--d:1.3s;right:0;top:15%">Llamar a Ana</span>
+<div class="placa" style="--r:-5deg;left:14%;top:27%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg></div><div class="placa suena" style="--r:4deg;right:12%;top:38%;color:var(--rojo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"/><path d="M13 6a5 5 0 0 1 5 5"/><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg></div>
+<span class="nota" style="--r:-4deg;--d:1.6s;left:0;bottom:9%">¿Vacuna de Michi?</span><span class="nota" style="--r:5deg;--d:1.9s;right:2%;bottom:2%">Cambiar cita lunes</span></div></section>
+<section class="slide " data-tone="noche" aria-label="Citas en línea"><div class="col"><h2>Tus clientes agendan solos, a cualquier hora.</h2><ul class="puntos"><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z"/></svg></span><span><b>Eligen mascota, día y hora.</b> <span class="mas">Sin llamar ni esperar respuesta.</span></span></li><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2v3"/><path d="M17 15.5v1.7l1 .625"/><path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935"/><path d="M3 9h9.873"/><path d="M8 2v3"/><circle cx="17" cy="17" r="5"/></svg></span><span><b>Solo ven los horarios libres.</b> <span class="mas">Nadie se encima en tu agenda.</span></span></li><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 3H5"/><path d="M21 13V5"/><path d="M21 5a2 2 0 0 0-2-2"/><path d="M3 19a2 2 0 0 0 2 2"/><path d="M3 5v14"/><path d="M5 3a2 2 0 0 0-2 2"/><path d="m16 19 2 2 4-4"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M5 21h7.5"/><path d="M8 2v3"/></svg></span><span><b>La cita llega directo a tu agenda.</b> <span class="mas">Con un veterinario disponible a esa hora.</span></span></li></ul></div></section>
+<section class="slide " data-tone="menta" aria-label="Recordatorios"><div class="col"><h2>El sistema les recuerda su cita.</h2><ul class="puntos"><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="m16 19 2 2 4-4"/></svg></span><span><b>Correo antes de cada cita.</b> <span class="mas">Se manda solo, sin que nadie llame.</span></span></li><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg></span><span><b>Aviso cuando toca vacuna.</b> <span class="mas">Una semana antes de la fecha.</span></span></li><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 10v4h4"/><path d="m11 14 1.535-1.605a5 5 0 0 1 8 1.5"/><path d="M16 2v3"/><path d="m21 18-1.535 1.605a5 5 0 0 1-8-1.5"/><path d="M21 22v-4h-4"/><path d="M21 8.517V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.517"/><path d="M3 9h4"/><path d="M8 2v3"/></svg></span><span><b>Cambian la hora ellos mismos.</b> <span class="mas">Hasta 3 días antes de la cita.</span></span></li></ul></div></section>
+<section class="slide " data-tone="mentas" aria-label="Historial"><div class="col"><h2>Todo su historial, en un solo lugar.</h2><ul class="puntos"><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><span><b>Vacunas y desparasitaciones.</b> <span class="mas">Con la fecha de la siguiente.</span></span></li><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg></span><span><b>Consultas, recetas y peso.</b> <span class="mas">El dueño las revisa cuando quiera.</span></span></li><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span><b>Tus notas privadas.</b> <span class="mas">Esas solo las ve tu equipo.</span></span></li></ul></div></section>
+<section class="slide " data-tone="rosa" aria-label="La carta de su mascota"><div class="col"><h2>Cada mascota tiene su propia carta.</h2><p class="lead">El dueño pone sus fotos y escoge el diseño que más le guste. Pruébalos:</p><div class="fila" id="disenos"><button class="btn" data-c="0" aria-pressed="false">Clásica</button><button class="btn" data-c="1" aria-pressed="true">Batalla</button><button class="btn" data-c="2" aria-pressed="false">Rosita</button></div></div>
+<div class="lado mazo"><button class="carta" data-c="0" tabindex="-1" aria-label="Ver diseño Clásica"><img src="img/carta_clasica.webp" alt="Carta de Doky, diseño Clásica"></button><button class="carta" data-c="1" tabindex="-1" aria-label="Ver diseño Batalla"><img src="img/carta_batalla.webp" alt="Carta de Doky, diseño Batalla"></button><button class="carta" data-c="2" tabindex="-1" aria-label="Ver diseño Rosita"><img src="img/carta_rosita.webp" alt="Carta de Doky, diseño Rosita"></button></div></section>
+<section class="slide " data-tone="menta" aria-label="Compartir"><div class="col"><h2>Y la comparten con el logo de tu veterinaria.</h2><p class="lead">Cada dueño puede mandar la carta de su mascota como imagen. Cada vez que lo hace, más gente conoce tu negocio.</p></div><div class="lado"><img class="compartida" src="img/compartir.webp" alt="Carta de Doky lista para compartir, con el logo y el nombre de la veterinaria"></div></section>
+<section class="slide " data-tone="carbon" aria-label="Agenda del equipo"><div class="col"><h2>La agenda de todo tu equipo.</h2><ul class="puntos"><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg></span><span><b>Una columna por veterinario.</b> <span class="mas">Ves de un vistazo quién está libre.</span></span></li><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0"/><path d="M16 17h4"/><path d="M4 13h4"/></svg></span><span><b>También atiendes sin cita.</b> <span class="mas">Registras al cliente nuevo en recepción.</span></span></li><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2v3"/><path d="m2 2 20 20"/><path d="M21 9h-5.5"/><path d="M3 9h6"/><path d="M3.586 3.586A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.414-.586"/><path d="M8.656 3H19a2 2 0 0 1 2 2v10.344"/></svg></span><span><b>Bloqueas horarios.</b> <span class="mas">Para cirugías, descansos o días cerrados.</span></span></li></ul></div></section>
+<section class="slide " data-tone="carbon" aria-label="Cobros y reportes"><div class="col"><h2>Cobros y reportes, sin sacar cuentas.</h2><ul class="puntos"><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><span><b>Registras cada cobro.</b> <span class="mas">Efectivo, tarjeta o transferencia.</span></span></li><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></svg></span><span><b>Corte de caja del día.</b> <span class="mas">Y comprobante para tu cliente.</span></span></li><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span><span><b>Sabes qué vendes más.</b> <span class="mas">Ventas, citas y servicios por periodo.</span></span></li></ul></div></section>
+<section class="slide " data-tone="morado" aria-label="Tu marca"><div class="col"><h2>Con tu logo y tus colores.</h2><ul class="puntos"><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span><b>Se ve como tu veterinaria.</b> <span class="mas">Cambias logo y color cuando quieras.</span></span></li><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/></svg></span><span><b>Tienes tu propio enlace.</b> <span class="mas">Lo pones en tu Instagram o en recepción.</span></span></li><li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg></span><span><b>No se instala nada.</b> <span class="mas">Se abre en el navegador del celular.</span></span></li></ul></div></section>
+<section class="slide " data-tone="oro" aria-label="Módulos adicionales"><div class="col"><h2>Súmale lo que tu veterinaria necesita.</h2><p class="lead">Son módulos adicionales: los desarrollamos a la medida de cómo trabajas y se cotizan aparte.</p></div><div class="lado modulos">
+<article class="mod"><header><span class="ico" style="background:var(--menta-s);color:var(--menta-f)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span><div><h3>Control de inventario</h3><p>Medicinas, alimento y accesorios</p></div></header><div class="stock" style="--v:58%"><div><span>Croquetas premium</span><span class="n">27 piezas</span></div><i></i></div><div class="stock bajo" style="--v:9%"><div><span>Desparasitante</span><span class="n">Quedan 3</span></div><i></i></div></article>
+<article class="mod"><header><span class="ico" style="background:var(--rosa);color:var(--rosa-f)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg></span><div><h3>Estética</h3><p>Baño y corte, con su propia agenda</p></div></header><div class="turno"><b>Doky</b><span>Baño y corte</span><b>11:00 a.m.</b></div><div class="turno"><b>Rumi</b><span>Baño</span><b>12:30 p.m.</b></div></article></div></section>
+<section class="slide " data-tone="crema" aria-label="Cómo empezar"><div class="col"><h2>Empezar es sencillo.</h2><p class="lead">Tú sigues atendiendo mascotas. De preparar el sistema nos encargamos nosotros.</p></div><ol class="lado pasos"><li><div><b>Platicamos</b>Nos cuentas cómo trabajas, tus horarios y tus servicios.</div></li><li><div><b>Lo dejamos listo</b>Con tu logo, tus colores, tus precios y tu equipo.</div></li><li><div><b>Compartes tu enlace</b>Tus clientes registran a su mascota y agendan.</div></li></ol></section>
+<section class="slide " data-tone="noche" aria-label="Contacto"><div class="col"><h2>¿Te interesaría aplicar esto en tu negocio?</h2><p class="lead">Escríbenos y te lo enseñamos funcionando.</p><div class="fila"><a class="btn menta" target="_blank" rel="noopener" href="https://wa.me/525614349677?text=Hola%2C%20vi%20la%20presentaci%C3%B3n%20de%20Veteribit%20y%20me%20interesa%20para%20mi%20veterinaria."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg> Contáctanos</a></div></div>
+<div class="lado contacto"><div><p class="nombre">Luis Gabriel Manzano Guadarrama</p><p class="casa"><b>Gaboos</b> · páginas y sistemas a la medida</p></div><div class="datos"><a href="tel:+525614349677"><span class="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg></span><span>56 1434 9677</span></a><a href="https://www.instagram.com/gabo_lmg/" target="_blank" rel="noopener"><span class="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.3 6.7h.01"/></svg></span><span>@gabo_lmg</span></a><a class="largo" href="mailto:manzano.guadarrama.luisgabriel@gmail.com"><span class="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></span><span>manzano.guadarrama.luisgabriel@gmail.com</span></a></div><div class="qr"><img src="img/qr-instagram.svg" alt="Código QR del Instagram @gabo_lmg"><span>Escanea para ver mi Instagram</span></div></div></section>
+<img class="fallback" id="fallback" alt="">
+<button class="navbtn" id="fs" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+<div class="hud"><div class="dots" id="dots" aria-label="Diapositivas"></div><span class="counter" id="counter"></span><button class="navbtn" id="prev" aria-label="Diapositiva anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button class="navbtn" id="next" aria-label="Siguiente diapositiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+</main>
+<script src="lib/three.min.js"></script>
+<script>
+(function () {
+  // ======================================================================
+  // POSES POR DIAPOSITIVA (mismo orden que las <section class="slide">)
+  // Equipos: laptop, a (teléfono 1), b (teléfono 2).
+  // P([x, y, z], [rotX, rotY, rotZ], escala, 'imagen')  ·  null = fuera de escena.
+  // 'imagen' es img/<nombre>.webp. Si no existe, se dibuja una pantalla de muestra.
+  // Teléfono: captura vertical ~9:20 (ej. 1080×2400). Laptop: captura 16:10 (ej. 1600×1000).
+  // ======================================================================
+  const P = (p, r, s, tex) => ({ p, r, s, tex });
+  const NADA = { laptop: null, a: null, b: null };
+  const solo = (t, ry = -0.3) => ({ laptop: null, a: P([2.05, 0.08, 0.6], [0.04, ry, 0.02], 1.95, t), b: null });
+  const dos = (t, u) => ({ laptop: null, a: P([1.2, 0.02, 0.6], [0.04, -0.16, 0.04], 1.78, t), b: P([3.0, 0.12, -0.35], [0.04, -0.42, -0.03], 1.78, u) });
+  const compu = (t, ry = -0.24) => ({ laptop: P([1.95, -0.95, -0.35], [0.26, ry, 0], 1.33, t), a: null, b: null });
+  const SCENES = [
+    /* inicio       */ NADA,
+    /* qué es       */ { laptop: P([2.0, -0.85, -0.9], [0.28, -0.36, 0], 1.4, 'web_reportes'), a: P([3.0, -0.4, 1.0], [0.06, -0.34, 0.05], 1.3, 'movil_album'), b: null },
+    /* el problema  */ NADA,
+    /* agendar      */ dos('movil_hora', 'movil_agendar'),
+    /* recordatorios*/ solo('movil_citas'),
+    /* historial    */ dos('movil_ficha', 'movil_cartilla'),
+    /* cartas       */ NADA,
+    /* compartir    */ NADA,
+    /* agenda       */ compu('web_tarde'),
+    /* reportes     */ compu('web_reportes', -0.2),
+    /* tu marca     */ dos('movil_marca', 'movil_album'),
+    /* módulos      */ NADA,
+    /* empezar      */ NADA,
+    /* contacto     */ NADA,
+  ];
+  // En vertical los equipos viven abajo y centrados: se reacomodan solos según cuántos haya.
+  const vertical = () => innerWidth <= innerHeight;
+  function escena(i) {
+    const s = SCENES[i] || NADA; if (!vertical()) return s;
+    if (s.laptop && s.a) return { laptop: P([-0.1, -0.5, -0.6], [0.26, 0.12, 0], 1.3, s.laptop.tex), a: P([1.05, -0.5, 1.0], [0.05, -0.22, 0.04], 1.15, s.a.tex), b: null };
+    if (s.laptop) return { laptop: P([0, -0.95, 0], [0.24, -0.1, 0], 1.32, s.laptop.tex), a: null, b: null };
+    if (s.a && s.b) return { laptop: null, a: P([-0.86, 0, 0.5], [0.04, 0.14, 0.03], 1.85, s.a.tex), b: P([0.95, 0.04, -0.1], [0.04, -0.24, -0.03], 1.85, s.b.tex) };
+    if (s.a) return { laptop: null, a: P([0, 0, 0.5], [0.04, -0.2, 0.02], 1.92, s.a.tex), b: null };
+    return s;
+  }
+  const IMG_DIR = 'img/';
+  const IMG_EXT = '.webp';
+
+  const slides = [...document.querySelectorAll('.slide')];
+  const N = slides.length;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const OFF = { p: [2.4, -5.2, 0], r: [0.4, -0.6, 0], s: 0.7 };
+
+  // ---------------------------------------------------------------- Navegación
+  const dots = document.getElementById('dots');
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-label', `Ir a ${s.getAttribute('aria-label')}`);
+    b.addEventListener('click', () => go(i)); dots.appendChild(b);
+  });
+  let cur = -1;
+  function go(i) {
+    i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return;
+    cur = i;
+    document.getElementById('stage').dataset.tone = slides[i].dataset.tone;
+    document.querySelector('meta[name=theme-color]').content = getComputedStyle(slides[i]).getPropertyValue('--bg').trim();
+    document.getElementById('prev').disabled = i === 0; document.getElementById('next').disabled = i === N - 1;
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    [...dots.children].forEach((d, k) => { d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i); });
+    document.getElementById('counter').textContent = `${i + 1} / ${N}`;
+    try { history.replaceState(null, '', `#diapositiva-${i + 1}`); } catch (e) { /* sin historial */ }
+    if (gl) applyScene(i); else showFallback(i);
+  }
+  document.getElementById('next').onclick = () => go(cur + 1);
+  document.getElementById('prev').onclick = () => go(cur - 1);
+  document.getElementById('empezar').onclick = () => go(1);
+  document.getElementById('fs').onclick = toggleFs;
+  function toggleFs() {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  }
+  addEventListener('keydown', (e) => {
+    if (['Enter', ' '].includes(e.key) && e.target.closest('button, a')) return; // deja que el botón haga lo suyo
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0); else if (e.key === 'End') go(N - 1);
+    else if (e.key.toLowerCase() === 'f') toggleFs();
+  });
+  let tx = null, ty = 0;
+  addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', (e) => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - ty)) go(cur + (dx < 0 ? 1 : -1)); tx = null; });
+  function showFallback(i) { // Sin WebGL: muestra la captura plana del equipo principal.
+    const f = document.getElementById('fallback'); const sc = escena(i); const t = (sc.a || sc.laptop || {}).tex;
+    if (t) { f.src = `${IMG_DIR}${t}${IMG_EXT}`; f.classList.add('show'); } else f.classList.remove('show');
+  }
+
+  // ---------------------------------------------------------------- Cartas de Doky
+  const cartas = [...document.querySelectorAll('.carta')];
+  function verCarta(n) {
+    cartas.forEach((c, k) => { c.dataset.pos = (k - n + 3) % 3; });
+    document.querySelectorAll('#disenos button').forEach((b, k) => b.setAttribute('aria-pressed', k === n));
+  }
+  document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => verCarta(+b.dataset.c)));
+  verCarta(1);
+
+  // ---------------------------------------------------------------- 3D
+  const canvas = document.getElementById('gl');
+  let gl = null;
+  try { if (window.THREE && (canvas.getContext('webgl2') || canvas.getContext('webgl'))) gl = true; } catch (e) { gl = null; }
+  const startAt = () => { const n = parseInt((location.hash.match(/\d+/) || [1])[0], 10) - 1; return isNaN(n) ? 0 : n; };
+  if (!gl) { document.getElementById('stage').classList.add('nogl'); go(startAt()); return; }
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 100);
+  camera.position.set(0, 0.25, 9); camera.lookAt(0, 0, 0);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x20302a, 0.8));
+  const key = new THREE.DirectionalLight(0xffffff, 1.05); key.position.set(-3, 4, 6); scene.add(key);
+  const rim = new THREE.PointLight(new THREE.Color('#5EE0B0'), 1.1, 18); rim.position.set(4, 3, -4); scene.add(rim);
+  const fill = new THREE.PointLight(new THREE.Color('#FAC775'), 0.35, 14); fill.position.set(2, -2, 5); scene.add(fill);
+
+  function roundedRect(w, h, r) {
+    const s = new THREE.Shape(); const x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+    return s;
+  }
+  function screenGeo(w, h, r) { // ShapeGeometry con UV de 0 a 1, para que la captura llene la pantalla
+    const g = new THREE.ShapeGeometry(roundedRect(w, h, r), 12);
+    const pos = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + w / 2) / w, (pos.getY(i) + h / 2) / h);
+    uv.needsUpdate = true; return g;
+  }
+  const bodyMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#3a403d'), metalness: 0.35, roughness: 0.62 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x070908, metalness: 0.3, roughness: 0.6 });
+
+  // Texturas: img/<nombre>.webp; si falta, una pantalla de muestra con el nombre.
+  const loader = new THREE.TextureLoader();
+  const texCache = {};
+  function placeholder(name, tall) {
+    const c = document.createElement('canvas'); c.width = tall ? 540 : 1600; c.height = tall ? 1200 : 1000;
+    const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, c.width, c.height);
+    g.addColorStop(0, css('--stage-2') || '#1C1216'); g.addColorStop(1, css('--accent') || '#7E0227');
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = 'rgba(255,255,255,.85)'; x.font = `600 ${tall ? 44 : 64}px "IBM Plex Sans", Arial, sans-serif`; x.textAlign = 'center';
+    x.fillText(name, c.width / 2, c.height / 2);
+    x.font = `400 ${tall ? 28 : 36}px "IBM Plex Sans", Arial, sans-serif`; x.fillStyle = 'rgba(255,255,255,.55)';
+    x.fillText(`Falta ${IMG_DIR}${name}${IMG_EXT}`, c.width / 2, c.height / 2 + (tall ? 60 : 80));
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+  }
+  function tex(name) {
+    if (!texCache[name]) {
+      const t = loader.load(`${IMG_DIR}${name}${IMG_EXT}`, undefined, undefined, () => {
+        // No existe la imagen o el navegador la bloqueó (file://): usa la de muestra.
+        const ph = placeholder(name, !/^web|laptop/i.test(name)); texCache[name] = ph;
+        Object.values(devices).forEach((d) => { if (d.screenMat.map === t) { d.screenMat.map = ph; d.screenMat.needsUpdate = true; } });
+      });
+      t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      texCache[name] = t;
+    }
+    return texCache[name];
+  }
+
+  // Sombra suave (textura radial dibujada en canvas)
+  const sc = document.createElement('canvas'); sc.width = sc.height = 128;
+  const sx = sc.getContext('2d'); const grd = sx.createRadialGradient(64, 64, 4, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(0,0,0,0.55)'); grd.addColorStop(1, 'rgba(0,0,0,0)'); sx.fillStyle = grd; sx.fillRect(0, 0, 128, 128);
+  const shadowTex = new THREE.CanvasTexture(sc);
+
+  function makePhone() {
+    const g = new THREE.Group();
+    const w = 0.82, h = 1.775, d = 0.06, bev = 0.02;
+    const body = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRect(w, h, 0.12), { depth: d, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 4, curveSegments: 16 }), bodyMat);
+    body.geometry.translate(0, 0, -d / 2); g.add(body);
+    const glass = new THREE.Mesh(screenGeo(w - 0.02, h - 0.02, 0.11), darkMat); glass.position.z = d / 2 + bev + 0.001; g.add(glass);
+    const sw = 0.755, sh = sw * 2640 / 1170; // misma proporción que las capturas: no se recorta nada
+    const screenMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+    const screen = new THREE.Mesh(screenGeo(sw, sh, 0.075), screenMat); screen.position.z = d / 2 + bev + 0.003; g.add(screen);
+    const cam = new THREE.Mesh(new THREE.CircleGeometry(0.018, 20), new THREE.MeshBasicMaterial({ color: 0x050304 })); cam.position.set(0, sh / 2 - 0.035, d / 2 + bev + 0.004); g.add(cam);
+    const sh2 = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+    sh2.rotation.x = -Math.PI / 2; sh2.position.set(0, -h / 2 - 0.12, 0); g.add(sh2);
+    return { group: g, screenMat, kind: 'phone' };
+  }
+  function makeLaptop() {
+    const g = new THREE.Group();
+    const bw = 2.7, bd = 1.8, bt = 0.05;
+    const base = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRect(bw, bd, 0.09), { depth: bt, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2, curveSegments: 10 }), bodyMat);
+    base.geometry.rotateX(-Math.PI / 2); base.geometry.translate(0, -bt, 0); g.add(base);
+    const kc = document.createElement('canvas'); kc.width = 1240; kc.height = 500; const kx = kc.getContext('2d'); // teclado dibujado
+    kx.fillStyle = '#121514'; kx.fillRect(0, 0, 1240, 500); kx.fillStyle = '#2b302e';
+    for (let f = 0; f < 5; f++) { const n = 14 - (f % 2), kw = 1200 / n; for (let c = 0; c < n; c++) { if (f === 4 && c > 3 && c < 9) { if (c === 4) kx.fillRect(20 + c * kw + 4, 24 + f * 91, kw * 5 - 8, 80); } else kx.fillRect(20 + c * kw + 4, 24 + f * 91, kw - 8, 80); } }
+    const kt = new THREE.CanvasTexture(kc); kt.encoding = THREE.sRGBEncoding; kt.anisotropy = 8;
+    const deck = new THREE.Mesh(screenGeo(bw - 0.22, 0.98, 0.04), new THREE.MeshStandardMaterial({ map: kt, metalness: 0.1, roughness: 0.9 })); deck.rotation.x = -Math.PI / 2; deck.position.set(0, 0.022, -0.2); g.add(deck);
+    const pad = new THREE.Mesh(screenGeo(0.8, 0.46, 0.04), new THREE.MeshStandardMaterial({ color: 0x1d2220, metalness: .5, roughness: .4 }));
+    pad.rotation.x = -Math.PI / 2; pad.position.set(0, 0.022, 0.6); g.add(pad);
+    const lid = new THREE.Group(); lid.position.set(0, 0.005, -bd / 2 + 0.02); g.add(lid);
+    const lw = 2.7, lh = 1.74;
+    const lidBody = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRect(lw, lh, 0.09), { depth: 0.035, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2, curveSegments: 10 }), bodyMat);
+    lidBody.geometry.translate(0, lh / 2, -0.035); lid.add(lidBody);
+    const bezel = new THREE.Mesh(screenGeo(lw - 0.03, lh - 0.03, 0.08), darkMat); bezel.position.set(0, lh / 2, 0.009); lid.add(bezel);
+    const sw = 2.54, sh = sw / 1.6; // pantalla 16:10
+    const screenMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+    const screen = new THREE.Mesh(screenGeo(sw, sh, 0.02), screenMat); screen.position.set(0, lh / 2 + 0.02, 0.011); lid.add(screen);
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, -bt - 0.02, 0); g.add(shadow);
+    return { group: g, screenMat, lid, kind: 'laptop' };
+  }
+
+  const devices = { laptop: makeLaptop(), a: makePhone(), b: makePhone() };
+  SCENES.forEach((s) => ['laptop', 'a', 'b'].forEach((k) => s[k] && tex(s[k].tex)));
+  const OPEN = -0.2, CLOSED = 1.2;
+  Object.values(devices).forEach((d, i) => {
+    scene.add(d.group); d.phase = i * 1.7;
+    d.from = d.to = { ...OFF, tex: null }; d.cur = { p: OFF.p.slice(), r: OFF.r.slice(), s: OFF.s }; d.texName = null;
+    d.group.position.set(...OFF.p); d.group.scale.setScalar(OFF.s);
+    if (d.lid) d.lid.rotation.x = OPEN;
+  });
+
+  const DUR = reduce ? 1 : 1150;
+  function applyScene(i) {
+    const s = escena(i);
+    for (const k of ['laptop', 'a', 'b']) {
+      const d = devices[k]; const target = s[k] || { ...OFF, tex: d.texName };
+      d.from = { p: d.cur.p.slice(), r: d.cur.r.slice(), s: d.cur.s };
+      d.to = target; d.t0 = performance.now();
+      d.newTex = target.tex && target.tex !== d.texName ? target.tex : null; d.swapped = false;
+      // Si ya estaba visible y cambia de pantalla: gira (teléfono) o cierra y abre la tapa (laptop).
+      d.flip = !!(d.newTex && d.texName && s[k] && d.cur.p[1] > -4);
+      if (d.newTex && !d.flip) { d.screenMat.map = tex(d.newTex); d.screenMat.needsUpdate = true; d.texName = d.newTex; d.newTex = null; }
+    }
+  }
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  let mx = 0, my = 0;
+  addEventListener('pointermove', (e) => { mx = (e.clientX / innerWidth - 0.5); my = (e.clientY / innerHeight - 0.5); });
+  let eraV = vertical();
+  function resize() {
+    const r = canvas.getBoundingClientRect(); renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false);
+    const a = r.width / Math.max(1, r.height); camera.aspect = a;
+    camera.fov = vertical() ? 2 * Math.atan(Math.max(1.98, 1.95 / a) / 9) * 180 / Math.PI : 30; camera.updateProjectionMatrix();
+    if (eraV !== vertical()) { eraV = vertical(); if (cur >= 0) applyScene(cur); }
+  }
+  addEventListener('resize', resize); resize();
+
+  function frame(now) {
+    const time = now / 1000;
+    for (const d of Object.values(devices)) {
+      const t = d.t0 ? Math.min(1, (now - d.t0) / DUR) : 1; const e = ease(t);
+      for (let j = 0; j < 3; j++) { d.cur.p[j] = lerp(d.from.p[j], d.to.p[j], e); d.cur.r[j] = lerp(d.from.r[j], d.to.r[j], e); }
+      d.cur.s = lerp(d.from.s, d.to.s, e);
+      let extraY = 0, lidAngle = OPEN; const arc = Math.sin(Math.PI * e) * 0.18;
+      if (d.flip) {
+        if (d.kind === 'phone') extraY = Math.PI * 2 * e; else lidAngle = lerp(OPEN, CLOSED, Math.sin(Math.PI * e));
+        if (!d.swapped && e >= 0.5) { d.screenMat.map = tex(d.newTex); d.screenMat.needsUpdate = true; d.texName = d.newTex; d.swapped = true; }
+      }
+      const bob = reduce ? 0 : Math.sin(time * 0.9 + d.phase) * 0.035;
+      const sway = reduce ? 0 : Math.sin(time * 0.6 + d.phase) * 0.035;
+      d.group.position.set(d.cur.p[0], d.cur.p[1] + bob + (d.flip ? arc : 0), d.cur.p[2]);
+      d.group.rotation.set(d.cur.r[0], d.cur.r[1] + sway + extraY, d.cur.r[2]);
+      d.group.scale.setScalar(Math.max(0.0001, d.cur.s));
+      if (d.lid) d.lid.rotation.x = lidAngle;
+    }
+    camera.position.x = lerp(camera.position.x, mx * 0.35, 0.05);
+    camera.position.y = lerp(camera.position.y, 0.25 - my * 0.25, 0.05);
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  addEventListener('hashchange', () => go(startAt()));
+  go(startAt());
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
